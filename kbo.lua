@@ -3,7 +3,7 @@
 -----------------
 kbo = {
 	FRAME = CreateFrame("Frame"),
-	VERSION = "2.5.5",
+	VERSION = "2.5.6",
 	GUILD_ROSTER_ENABLED = kboConfig.GUILD_ROSTER_ENABLED,
 	REALMSUFFIX = "-".. GetRealmName(),
 	focuscolor = "|cffffff00",
@@ -268,15 +268,15 @@ function kbo.Slash:EquipmentCheck()
 	for i = 0, 18, 1 do
 		local _invLink = GetInventoryItemLink("player", i);
 		if _invLink ~= nil and i ~= 4 then --skipping shirt
-			-- GetItemInfo returns nil until the item is cached, so fall back to the inventory link
-			local _itemName, _itemLink, _, _baseLevel, _, _, itemSubType = GetItemInfo(_invLink);
+			-- Item info is unavailable until cached, so fall back to the inventory link
+			local _itemName, _itemLink, _, _baseLevel, _, _, itemSubType = C_Item.GetItemInfo(_invLink);
 			_itemLink = _itemLink or _invLink;
-			local _itemLevel = (GetDetailedItemLevelInfo and GetDetailedItemLevelInfo(_invLink)) or _baseLevel or 0;
+			local _itemLevel = C_Item.GetDetailedItemLevelInfo(_invLink) or _baseLevel or 0;
 			-- Extract enchant ID (https://wowpedia.fandom.com/wiki/ItemLink)
 			local _remark = "";
 			local _, _, _, _, _, _enchantID = string.find(_itemLink, "|?c?f?f?(%x*)|?H?([^:]*):?(%d+):?(%d*)");
-			-- Check for missing stats (skipped when the client has no GetItemStats)
-			local _stats = GetItemStats and GetItemStats(_invLink);
+			-- Check for missing stats when item data is available
+			local _stats = C_Item.GetItemStats(_invLink);
 			if	_stats and (
 				(equipConfInt and not kbo:ContainsKey(_stats, "^ITEM_MOD_INTELLECT", false)) or
 				(equipConfCrit and not (kbo:ContainsKey(_stats, "^ITEM_MOD_CRIT", false))) or
