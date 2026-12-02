@@ -3,7 +3,7 @@
 -----------------
 kbo = {
 	FRAME = CreateFrame("Frame"),
-	VERSION = "2.5.6",
+	VERSION = "2.5.7",
 	GUILD_ROSTER_ENABLED = kboConfig.GUILD_ROSTER_ENABLED,
 	REALMSUFFIX = "-".. GetRealmName(),
 	focuscolor = "|cffffff00",
@@ -67,6 +67,25 @@ end
 
 
 -----------------
+-- Compartment Functionality
+-----------------
+kbo.Compartment = {};
+
+function kbo.Compartment:Register()
+	AddonCompartmentFrame:RegisterAddon({
+		text = "kbo",
+		icon = "Interface\\AddOns\\kbo\\kbo",
+		notCheckable = true,
+		func = kbo.Compartment.OnClick
+	})
+end
+
+function kbo.Compartment:OnClick(addonName, buttonName, menuButtonFrame)
+	Settings.OpenToCategory(kboConfig.Category:GetID());
+end
+
+
+-----------------
 -- Events
 -----------------
 kbo.Events = {};
@@ -76,6 +95,7 @@ function kbo.Events:ADDON_LOADED(addon)
 	if addon == "kbo" then
 		kbo.Data:OnLogin();
 		kboConfig:Initialize();
+		kbo.Compartment:Register();
 	end
 end
 function kbo.Events:PLAYER_LOGIN(...)

@@ -179,10 +179,8 @@ function kboConfig:CreateOptionsPanel(parent)
 	parent.cTooltip.Text:SetText(kboConfig.Text.tooltipToggle);
 	parent.cTooltip:SetScript("OnClick", function() kboConfig:ToggleTooltipOptions(); end);
 	-- Anchor Position
-	kbo:PrintDebug("Creating Tooltip Anchor Dropdown");
 	parent.dTooltipAnchor = kboConfig:CreateDropdown("TooltipAnchor", parent, KboData.ANCHORS);
 	parent.dTooltipAnchor:SetPoint("TOPLEFT", parent.cTooltip, 172, 0);
-	kbo:PrintDebug("Tooltip Anchor Dropdown created");
 
 	-- Debugging Settings
 	parent.pDebugTitle = kboConfig:CreateTitle(parent, "GameFontHighlight");
