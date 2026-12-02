@@ -76,12 +76,19 @@ function kbo.Compartment:Register()
 		text = "kbo",
 		icon = "Interface\\AddOns\\kbo\\kbo",
 		notCheckable = true,
-		func = kbo.Compartment.OnClick
+		registerForAnyClick = true,
+		func = function(_, menuInputData)
+			kbo.Compartment:OnClick(menuInputData.buttonName)
+		end,
 	})
 end
 
-function kbo.Compartment:OnClick(addonName, buttonName, menuButtonFrame)
-	Settings.OpenToCategory(kboConfig.Category:GetID());
+function kbo.Compartment:OnClick(buttonName)
+	if buttonName == "RightButton" then
+		ReloadUI();
+	else
+		Settings.OpenToCategory(kboConfig.Category:GetID());
+	end
 end
 
 
