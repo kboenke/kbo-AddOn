@@ -248,15 +248,14 @@ end
 
 --return information on a given quest
 function kbo.Slash:QuestStatus(questID)
-	local completed = GetQuestsCompleted();
-	local questlink = GetQuestLink(questID);
-	if info == nil and IsQuestTask(questID) == false then kbo:PrintMessage("No such quest."); return; end
-	if kbo:ContainsKey(completed, questID) then
-		kbo:PrintMessage(questlink .." has already been completed.");
-	elseif IsUnitOnQuest(questID, "player") then
-		kbo:PrintMessage(questlink .." is currently in process.");
+	local id = tonumber(questID);
+	if id <1 or id>4294967295 then kbo:PrintMessage("Invalid quest ID."); return; end
+	if C_QuestLog.IsQuestFlaggedCompleted(id) then
+		kbo:PrintMessage("Quest ".. id .." has already been completed.");
+	elseif C_QuestLog.IsOnQuest(id) then
+		kbo:PrintMessage("Quest ".. id .." is currently in process.");
 	else
-		kbo:PrintMessage(questlink .." is out there somewhere waiting for you.")
+		kbo:PrintMessage("Quest ".. id .." is out there somewhere waiting for you.")
 	end
 end
 
