@@ -3,7 +3,7 @@
 -----------------
 kbo = {
 	FRAME = CreateFrame("Frame"),
-	VERSION = "2.5.7",
+	VERSION = "2.5.8",
 	GUILD_ROSTER_ENABLED = kboConfig.GUILD_ROSTER_ENABLED,
 	REALMSUFFIX = "-".. GetRealmName(),
 	focuscolor = "|cffffff00",
@@ -564,7 +564,7 @@ kbo.Gruppe6 = {
 
 -- Do some stuff during Login
 function kbo.Gruppe6:OnLogin()
-	JoinPermanentChannel(kbo.Gruppe6:GetChannel(), nil, 4);
+	JoinPermanentChannel(kbo.Gruppe6:GetChannel());
 	ListChannelByName(kbo.Gruppe6:GetChannel());
 end
 
