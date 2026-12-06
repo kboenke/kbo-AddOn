@@ -24,6 +24,7 @@ KboData.DEFAULTS = {
 	greetGruppe6Back = "re",
 	tooltipHover = true,
 	tooltipAnchor = "Default",
+	transportTracker = 0,
 }
 
 -- Tooltip anchors
@@ -254,6 +255,9 @@ function KboData:GetTooltipAnchor()
 	self:ValidateSettings();
 	return self.settings['tooltipAnchor'];
 end
+function KboData:GetTransportTimer()
+	return self.settings['transportTracker'];
+end
 
 function KboData:IsDebug() return self:GetDebug(); end
 function KboData:GetDebug()
@@ -299,6 +303,9 @@ function KboData:SetTooltipHover(active)
 end
 function KboData:SetTooltipAnchor(anchor)
 	self.settings['tooltipAnchor'] = anchor;
+end
+function KboData:SetTransportTimer(timestamp)
+	self.settings['transportTracker'] = timestamp;
 end
 
 function KboData:SetDebug(debug)

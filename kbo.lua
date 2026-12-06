@@ -3,7 +3,7 @@
 -----------------
 kbo = {
 	FRAME = CreateFrame("Frame"),
-	VERSION = "2.5.8",
+	VERSION = "2.5.9",
 	GUILD_ROSTER_ENABLED = kboConfig.GUILD_ROSTER_ENABLED,
 	REALMSUFFIX = "-".. GetRealmName(),
 	focuscolor = "|cffffff00",
@@ -141,6 +141,15 @@ end
 function kbo.Events:PLAYER_DEAD(...)
 	kbo.Gruppe6:OnDead();
 end
+function kbo.Events:PLAYER_MOUNT_DISPLAY_CHANGED()
+	local mountName = C_MountJournal.GetMountInfoByID(C_MountJournal.GetMountFromSpellID(GetMountSpellID()))
+	kbo:PrintDebug("Mount changed: ".. tostring(mountName));
+	if mountName and (string.find(mountName, "Griffon") or string.find(mountName, "Taxi")) then
+		kbo.Transport:StartTimer();
+	else
+		kbo.Transport:StopTimer();
+	end
+end
 
 -- Hook event-handlers
 kbo.FRAME:SetScript("OnEvent", function(self, event, ...) kbo.Events[event](self, ...); end)
@@ -233,6 +242,8 @@ local function SlashHandler(msg, editBox)
 				end
 			else kbo:PrintMessage("No such player, ".. _playername .."."); end
 		end
+	elseif _msg == "transport" then
+		kbo:PrintMessage("Time spent on the griffin: ".. kbo.Transport:GetTime() .. ".");
 	else
 		kbo:PrintMessage("Unknown command, ".. _msg ..".");
 	end
@@ -676,6 +687,34 @@ GameTooltip:HookScript("OnUpdate", function(self)
 end);
 GameTooltip:HookScript("OnHide", function(self) self.kboFollow = nil; end);
 
+
+-----------------
+-- Transportation Timer
+-----------------
+kbo.Transport = {};
+kbo.Transport.FlightTimer = 0;
+
+function kbo.Transport:GetTime()
+	local seconds = kbo.Data:GetTransportTimer();
+	local hours = math.floor(seconds / 3600);
+	local minutes = math.floor((seconds % 3600) / 60);
+	local secs = seconds % 60;
+	return string.format("%02d:%02d:%02d", hours, minutes, secs);
+end
+
+function kbo.Transport:StartTimer()
+	kbo.Transport.FlightTimer = time();
+end
+
+function kbo.Transport:StopTimer()
+	if kbo.Transport.FlightTimer == 0 then return; end
+	local flightTime = time() - kbo.Transport.FlightTimer;
+	local totalTime = kbo.Data:GetTransportTimer() + flightTime;
+	kbo.Data:SetTransportTimer(totalTime);
+	local _formatted = date("%H:%M:%S", flightTime);
+	kbo:PrintMessage("Flight time: " .. _formatted);
+	kbo.Transport.FlightTimer = 0;
+end
 
 
 -----------------
