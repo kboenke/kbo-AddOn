@@ -558,13 +558,32 @@ end
 -----------------
 kbo.Gruppe6 = {
 	CHANNEL = "gruppe6",
+	CHANNEL_NUMBER = 6,
 	deathmessage = "{skull}",
 	deathcounter = 0,
 }
 
 -- Do some stuff during Login
 function kbo.Gruppe6:OnLogin()
-	JoinPermanentChannel(kbo.Gruppe6:GetChannel());
+	local _cur = GetChannelName(kbo.Gruppe6:GetChannel());
+	local _tar = kbo.Gruppe6.CHANNEL_NUMBER;
+	if _cur == 0 then
+		JoinPermanentChannel(kbo.Gruppe6:GetChannel());
+		C_Timer.After(3, function()
+			_cur = GetChannelName(kbo.Gruppe6:GetChannel());
+		end)
+	end
+	if _cur ~= _tar then
+		C_Timer.After(3, function()
+			local currentType, targetType = "CHANNEL".. _cur, "CHANNEL".. _tar;
+			ChatTypeInfo[currentType], ChatTypeInfo[targetType] = ChatTypeInfo[targetType], ChatTypeInfo[currentType];
+			C_ChatInfo.SwapChatChannelsByChannelIndex(_cur, _tar);
+			if GetChannelName(kbo.Gruppe6:GetChannel()) ~= _tar then
+				ChatTypeInfo[currentType], ChatTypeInfo[targetType] = ChatTypeInfo[targetType], ChatTypeInfo[currentType];
+				kbo:PrintMessage("Could not move gruppe6 to /6.");
+			end
+		end);
+	end
 	ListChannelByName(kbo.Gruppe6:GetChannel());
 end
 
