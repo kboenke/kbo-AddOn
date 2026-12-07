@@ -3,7 +3,7 @@
 -----------------
 kbo = {
 	FRAME = CreateFrame("Frame"),
-	VERSION = "2.5.9",
+	VERSION = "2.5.10",
 	GUILD_ROSTER_ENABLED = kboConfig.GUILD_ROSTER_ENABLED,
 	REALMSUFFIX = "-".. GetRealmName(),
 	focuscolor = "|cffffff00",
@@ -51,7 +51,15 @@ function kbo:RoundNumber(number)
 	_number = _number + 0.5 - (_number + 0.5) % 1
 	return _number / 10;
 end
-
+function kbo:GetQuestLink(questID)
+	local title = C_QuestLog.GetTitleForQuestID(questID);
+	local format = "|cffffff00|Hquest:".. questID .."|h[%s]|h|r"; 
+	if title then
+		return string.format(format, title);
+	else
+		return string.format(format, "Quest ".. questID);
+	end
+end
 
 -----------------
 -- Data Handling
@@ -203,7 +211,7 @@ local function SlashHandler(msg, editBox)
 		kbo:PrintMessage(kbo.focuscolor .."astats|r show achievment-progress.");
 		kbo:PrintMessage(kbo.focuscolor .."equip|r analyse equiped items.");
 		kbo:PrintMessage(kbo.focuscolor .."quests|r status of quest-queue.");
-		kbo:PrintMessage(kbo.focuscolor .."qstatus <id>|r returns wether or not this quest has been done.")
+		kbo:PrintMessage(kbo.focuscolor .."qstatus <id>|r returns wether or not this quest has been done.");
 		kbo:PrintMessage(kbo.focuscolor .."stats|r list most important player-statistics.");
 		kbo:PrintMessage(kbo.focuscolor .."twinks|r twink-leaderboard.");
 		kbo:PrintMessage(kbo.focuscolor .."whois <name>|r show who the player behind that character is.");
@@ -231,11 +239,11 @@ local function SlashHandler(msg, editBox)
 			_firstlogin = (kbo.Data:IsFirstLoginToday()) and "true" or "false";
 			_restored = (kbo.Data.RESTORED) and "true" or "false";
 			kbo:PrintMessage(kbo.focuscolor .."lastonline|r ".. _lastonline);
-			kbo:PrintMessage(kbo.focuscolor .."firstlogin|r ".. _firstlogin)
+			kbo:PrintMessage(kbo.focuscolor .."firstlogin|r ".. _firstlogin);
 			kbo:PrintMessage(kbo.focuscolor .."restored|r ".. _restored);
 			kbo:PrintMessage(kbo.focuscolor .."version|r ".. kbo.Data.VERSION);
 		else
-			local playerdata = kbo.Data:GetPlayerData(_playername)
+			local playerdata = kbo.Data:GetPlayerData(_playername);
 			if playerdata ~= false then
 				kbo:PrintMessage("Data for player " .. _playername);
 				for key, val in pairs(playerdata) do
@@ -247,12 +255,12 @@ local function SlashHandler(msg, editBox)
 		end
 	elseif _msg == "transport" or _msg == "taxi" then
 		if kbo.Transport.FlightTimer ~= 0 then
-			kbo:PrintMessage("Flying for ".. kbo.Transport:GetTime(time() - kbo.Transport.FlightTimer) .." so far...");
+			kbo:PrintMessage("Flying for ".. kbo.focuscolor .. kbo.Transport:GetTime(time() - kbo.Transport.FlightTimer) .."|r so far...");
 		else
-			kbo:PrintMessage("Spent ".. kbo.Transport:GetTime() .." total on the griffin.");
+			kbo:PrintMessage("Spent ".. kbo.focuscolor .. kbo.Transport:GetTime() .."|r total on the griffin.");
 		end
 	else
-		kbo:PrintMessage("Unknown command, ".. _msg ..".");
+		kbo:PrintMessage("Unknown command, ".. kbo.focuscolor .. _msg .."|r.");
 	end
 end
 
@@ -294,13 +302,14 @@ end
 --return information on a given quest
 function kbo.Slash:QuestStatus(questID)
 	local id = tonumber(questID);
-	if id <1 or id>4294967295 then kbo:PrintMessage("Invalid quest ID."); return; end
+	if id < 1 or id > 4294967295 then kbo:PrintMessage("Invalid quest ID."); return; end
+	local _questLink = kbo:GetQuestLink(id);
 	if C_QuestLog.IsQuestFlaggedCompleted(id) then
-		kbo:PrintMessage("Quest ".. id .." has already been completed.");
+		kbo:PrintMessage("Quest ".. _questLink .." has already been completed.");
 	elseif C_QuestLog.IsOnQuest(id) then
-		kbo:PrintMessage("Quest ".. id .." is currently in process.");
+		kbo:PrintMessage("Quest ".. _questLink .." is currently in process.");
 	else
-		kbo:PrintMessage("Quest ".. id .." is out there somewhere waiting for you.")
+		kbo:PrintMessage("Quest ".. _questLink .." is out there somewhere waiting for you.");
 	end
 end
 
