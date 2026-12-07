@@ -720,7 +720,7 @@ function kbo.Transport:StopTimer()
 	local flightTime = time() - kbo.Transport.FlightTimer;
 	local totalTime = kbo.Data:GetTransportTimer() + flightTime;
 	kbo.Data:SetTransportTimer(totalTime);
-	kbo:PrintMessage("Flight time: " .. kbo.Transport:GetTime(flightTime));
+	kbo:PrintMessage("spent ".. kbo.Transport:GetTime(flightTime) .." flying.");
 	kbo.Transport.FlightTimer = 0;
 end
 
