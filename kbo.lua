@@ -141,12 +141,15 @@ end
 function kbo.Events:PLAYER_DEAD(...)
 	kbo.Gruppe6:OnDead();
 end
-function kbo.Events:PLAYER_MOUNT_DISPLAY_CHANGED()
-	local mountName = C_MountJournal.GetMountInfoByID(C_MountJournal.GetMountFromSpellID(GetMountSpellID()))
-	kbo:PrintDebug("Mount changed: ".. tostring(mountName));
-	if mountName and (string.find(mountName, "Griffon") or string.find(mountName, "Taxi")) then
-		kbo.Transport:StartTimer();
-	else
+function kbo.Events:PLAYER_CONTROL_LOST()
+	C_Timer.After(1, function()
+		if UnitOnTaxi("player") then
+			kbo.Transport:StartTimer();
+		end
+	end);
+end
+function kbo.Events:PLAYER_CONTROL_GAINED()
+	if kbo.Transport.FlightTimer ~= 0 then
 		kbo.Transport:StopTimer();
 	end
 end
@@ -240,10 +243,14 @@ local function SlashHandler(msg, editBox)
 					else for _, _character in pairs(val) do kbo:PrintMessage(kbo.focuscolor .."Character|r ".. _character); end
 					end
 				end
-			else kbo:PrintMessage("No such player, ".. _playername .."."); end
+			else kbo:PrintMessage("No such player, '".. _playername .."'."); end
 		end
-	elseif _msg == "transport" then
-		kbo:PrintMessage("Time spent on the griffin: ".. kbo.Transport:GetTime() .. ".");
+	elseif _msg == "transport" or _msg == "taxi" then
+		if kbo.Transport.FlightTimer ~= 0 then
+			kbo:PrintMessage("Flying for ".. kbo.Transport:GetTime(time() - kbo.Transport.FlightTimer) .." so far...");
+		else
+			kbo:PrintMessage("Spent ".. kbo.Transport:GetTime() .." total on the griffin.");
+		end
 	else
 		kbo:PrintMessage("Unknown command, ".. _msg ..".");
 	end
@@ -694,8 +701,8 @@ GameTooltip:HookScript("OnHide", function(self) self.kboFollow = nil; end);
 kbo.Transport = {};
 kbo.Transport.FlightTimer = 0;
 
-function kbo.Transport:GetTime()
-	local seconds = kbo.Data:GetTransportTimer();
+function kbo.Transport:GetTime(flighttime)
+	local seconds = flighttime or kbo.Data:GetTransportTimer();
 	local hours = math.floor(seconds / 3600);
 	local minutes = math.floor((seconds % 3600) / 60);
 	local secs = seconds % 60;
@@ -703,7 +710,9 @@ function kbo.Transport:GetTime()
 end
 
 function kbo.Transport:StartTimer()
+	if kbo.Transport.FlightTimer ~= 0 then return; end
 	kbo.Transport.FlightTimer = time();
+	kbo:PrintDebug("Transport timer started.");
 end
 
 function kbo.Transport:StopTimer()
@@ -711,8 +720,7 @@ function kbo.Transport:StopTimer()
 	local flightTime = time() - kbo.Transport.FlightTimer;
 	local totalTime = kbo.Data:GetTransportTimer() + flightTime;
 	kbo.Data:SetTransportTimer(totalTime);
-	local _formatted = date("%H:%M:%S", flightTime);
-	kbo:PrintMessage("Flight time: " .. _formatted);
+	kbo:PrintMessage("Flight time: " .. kbo.Transport:GetTime(flightTime));
 	kbo.Transport.FlightTimer = 0;
 end
 
