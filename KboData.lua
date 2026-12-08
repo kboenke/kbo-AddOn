@@ -14,8 +14,7 @@ KboData.DEFAULTS = {
 	statsHasteTar = 15,
 	statsHasteMax = 20,
 	equipInt = true,
-	equipCrit = true,
-	equipHaste = true,
+	equipSpirit = true,
 	greetGuild = false,
 	greetGuildHello = "Moin!",
 	greetGuildWelcome = "Moin.",
@@ -237,7 +236,7 @@ function KboData:GetStatsHaste()
 end
 function KboData:GetEquipCheck()
 	self:ValidateSettings();
-	return self.settings['equipInt'], self.settings['equipCrit'], self.settings['equipHaste'];
+	return self.settings['equipInt'], self.settings['equipSpirit'];
 end
 function KboData:GetGreetingsGuild()
 	self:ValidateSettings();
@@ -283,10 +282,9 @@ function KboData:SetStatsHaste(min, tar, max)
 	self.settings['statsHasteTar'] = tar;
 	self.settings['statsHasteMax'] = max;
 end
-function KboData:SetEquipCheck(int, crit, haste)
+function KboData:SetEquipCheck(int, spirit)
 	self.settings['equipInt'] = (int == true) and true or false;
-	self.settings['equipCrit'] = (crit == true) and true or false;
-	self.settings['equipHaste'] = (haste == true) and true or false;
+	self.settings['equipSpirit'] = (spirit == true) and true or false;
 end
 function KboData:SetGreetingsGuild(active, hello, welcome)
 	self.settings['greetGuild'] = (active == true) and true or false;

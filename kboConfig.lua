@@ -19,8 +19,7 @@ kboConfig.Text = {
 	statsHasteTitle		= "Spellhaste-Rating",
 	equipTitle			= "Stats to be checked by /kbo equip",
 	equipInt			= "Intelligence",
-	equipCrit			= "Spellcrit",
-	equipHaste			= "Spellhaste",
+	equipSpirit			= "Spirit",
 	greetTitle			= "Settings for Greeting-Module",
 	greetGuildToggle	= "Greet Guild",
 	greetGuildHello		= "On Join",
@@ -120,12 +119,9 @@ function kboConfig:CreateOptionsPanel(parent)
 	parent.cEquipInt = CreateFrame("CheckButton", nil, parent, "InterfaceOptionsCheckButtonTemplate");
 	parent.cEquipInt:SetPoint("TOPLEFT", parent.pEquipTitle, 0, -18);
 	parent.cEquipInt.Text:SetText(kboConfig.Text.equipInt);
-	parent.cEquipCrit = CreateFrame("CheckButton", nil, parent, "InterfaceOptionsCheckButtonTemplate");
-	parent.cEquipCrit:SetPoint("TOPLEFT", parent.pEquipTitle, 230, -18);
-	parent.cEquipCrit.Text:SetText(kboConfig.Text.equipCrit);
-	parent.cEquipHaste = CreateFrame("CheckButton", nil, parent, "InterfaceOptionsCheckButtonTemplate");
-	parent.cEquipHaste:SetPoint("TOPLEFT", parent.pEquipTitle, 460, -18);
-	parent.cEquipHaste.Text:SetText(kboConfig.Text.equipHaste);
+	parent.cEquipSpirit = CreateFrame("CheckButton", nil, parent, "InterfaceOptionsCheckButtonTemplate");
+	parent.cEquipSpirit:SetPoint("TOPLEFT", parent.pEquipTitle, 230, -18);
+	parent.cEquipSpirit.Text:SetText(kboConfig.Text.equipSpirit);
 
 	-- Greetings
 	parent.pGreetTitle = kboConfig:CreateTitle(parent, "GameFontHighlight", 10, -278);
@@ -280,10 +276,9 @@ function kboConfig:UpdateOptions(parent)
 	parent.sStatHasteMax:SetValue(hasteMax);
 	parent.sStatHasteMax.Valuebox:SetCursorPosition(0);
 	-- Equipment
-	local equipInt, equipCrit, equipHaste = kbo.Data:GetEquipCheck();
+	local equipInt, equipSpirit = kbo.Data:GetEquipCheck();
 	parent.cEquipInt:SetChecked(equipInt);
-	parent.cEquipCrit:SetChecked(equipCrit);
-	parent.cEquipHaste:SetChecked(equipHaste);
+	parent.cEquipSpirit:SetChecked(equipSpirit);
 	-- Greetings
 	local greetGuildActive, greetGuildHello, greetGuildWelcome = kbo.Data:GetGreetingsGuild();
 	parent.cGreetGuild:SetChecked(greetGuildActive);
@@ -323,8 +318,7 @@ function kboConfig:SaveOptions(parent)
 	-- Equipment
 	kbo.Data:SetEquipCheck(
 		parent.cEquipInt:GetChecked(),
-		parent.cEquipCrit:GetChecked(),
-		parent.cEquipHaste:GetChecked()
+		parent.cEquipSpirit:GetChecked()
 	);
 	-- Greetings
 	kbo.Data:SetGreetingsGuild(
@@ -356,8 +350,7 @@ function kboConfig:ResetOptions(parent)
 	parent.sStatHasteTar:SetValue(DEFAULTS.statsHasteTar);
 	parent.sStatHasteMax:SetValue(DEFAULTS.statsHasteMax);
 	parent.cEquipInt:SetChecked(DEFAULTS.equipInt);
-	parent.cEquipCrit:SetChecked(DEFAULTS.equipCrit);
-	parent.cEquipHaste:SetChecked(DEFAULTS.equipHaste);
+	parent.cEquipSpirit:SetChecked(DEFAULTS.equipSpirit);
 	parent.cGreetGuild:SetChecked(DEFAULTS.greetGuild);
 	parent.iGreetGuildHello:SetText(DEFAULTS.greetGuildHello);
 	parent.iGreetGuildWelcome:SetText(DEFAULTS.greetGuildWelcome);

@@ -3,7 +3,7 @@
 -----------------
 kbo = {
 	FRAME = CreateFrame("Frame"),
-	VERSION = "2.5.10",
+	VERSION = "2.5.11",
 	GUILD_ROSTER_ENABLED = kboConfig.GUILD_ROSTER_ENABLED,
 	REALMSUFFIX = "-".. GetRealmName(),
 	focuscolor = "|cffffff00",
@@ -316,8 +316,9 @@ end
 -- Check and list equipment
 function kbo.Slash:EquipmentCheck()
 	-- Get equipped items
-	local items, enchantedSlots = {}, {10, 11, 12, 16, 17};
-	local equipConfInt, equipConfCrit, equipConfHaste = kbo.Data:GetEquipCheck();
+	local items = {};
+	local enchantedSlots = {1, 2, 3, 6, 7, 8, 9, 14, 15, 16};
+	local equipConfInt, equipConfSpirit = kbo.Data:GetEquipCheck();
 	for i = 0, 18, 1 do
 		local _invLink = GetInventoryItemLink("player", i);
 		if _invLink ~= nil and i ~= 4 then --skipping shirt
@@ -325,21 +326,20 @@ function kbo.Slash:EquipmentCheck()
 			local _itemName, _itemLink, _, _baseLevel, _, _, itemSubType = C_Item.GetItemInfo(_invLink);
 			_itemLink = _itemLink or _invLink;
 			local _itemLevel = C_Item.GetDetailedItemLevelInfo(_invLink) or _baseLevel or 0;
-			-- Extract enchant ID (https://wowpedia.fandom.com/wiki/ItemLink)
+			-- Extract enchant ID from item link (https://wowpedia.fandom.com/wiki/ItemLink)
 			local _remark = "";
-			local _, _, _, _, _, _enchantID = string.find(_itemLink, "|?c?f?f?(%x*)|?H?([^:]*):?(%d+):?(%d*)");
+			local _, _, _enchantID = string.match(_itemLink, "|H([^:]*):([^:]*):([^:]*)");
 			-- Check for missing stats when item data is available
 			local _stats = C_Item.GetItemStats(_invLink);
-			if	_stats and (
-				(equipConfInt and not kbo:ContainsKey(_stats, "^ITEM_MOD_INTELLECT", false)) or
-				(equipConfCrit and not (kbo:ContainsKey(_stats, "^ITEM_MOD_CRIT", false))) or
-				(equipConfHaste and not (kbo:ContainsKey(_stats, "^ITEM_MOD_HASTE", false))))
-				then
-				_remark = "Wrong stats";
+			if _stats then
+				local hasInt = kbo:ContainsKey(_stats, "^ITEM_MOD_INTELLECT", false);
+				local hasSpirit = kbo:ContainsKey(_stats, "^ITEM_MOD_SPIRIT", false);
+				if not hasInt and not hasSpirit then _remark = "Wrong stats"; end
 			end
-			if kbo:ContainsValue(enchantedSlots, i, true) then
-				if itemSubType ~= "Shields" then
-					if _enchantID == nil or _enchantID == "" or _enchantID == "0" then _remark = "Enchantment missing"; end
+			-- Check for missing enchantment on enchantable items (excluding shields)
+			if _remark == "" and kbo:ContainsValue(enchantedSlots, i, true) and itemSubType ~= "Shields" then
+				if _enchantID == nil or _enchantID == "" or _enchantID == "0" then
+					_remark = "Missing enchantment";
 				end
 			end
 			-- Store item
@@ -367,7 +367,7 @@ function kbo.Slash:EquipmentCheck()
 	until _sorted
 	-- Print everything
 	local _avg = GetAverageItemLevel();
-	kbo:PrintMessage("Avergage rating is " .. _avg);
+	kbo:PrintMessage("Avergage rating is " .. kbo.focuscolor .. _avg .. "|r");
 	for _, item in pairs(items) do
 		-- Determine relation to average iLvl
 		local _trend = "o ";
