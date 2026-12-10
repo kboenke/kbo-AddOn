@@ -3,7 +3,7 @@
 -----------------
 kbo = {
 	FRAME = CreateFrame("Frame"),
-	VERSION = "2.5.11",
+	VERSION = "2.5.12",
 	GUILD_ROSTER_ENABLED = kboConfig.GUILD_ROSTER_ENABLED,
 	REALMSUFFIX = "-".. GetRealmName(),
 	focuscolor = "|cffffff00",
@@ -158,6 +158,7 @@ function kbo.Events:PLAYER_CONTROL_LOST()
 end
 function kbo.Events:PLAYER_CONTROL_GAINED()
 	if kbo.Transport.FlightTimer ~= 0 then
+		kbo.Data:SetDailyTransportTimer(kbo.Data:GetDailyTransportTimer() + kbo.Transport.FlightTimer);
 		kbo.Transport:StopTimer();
 	end
 end
@@ -257,7 +258,9 @@ local function SlashHandler(msg, editBox)
 		if kbo.Transport.FlightTimer ~= 0 then
 			kbo:PrintMessage("Flying for ".. kbo.focuscolor .. kbo.Transport:GetTime(time() - kbo.Transport.FlightTimer) .."|r so far...");
 		else
-			kbo:PrintMessage("Spent ".. kbo.focuscolor .. kbo.Transport:GetTime() .."|r total on the griffin.");
+			local _total = kbo.Transport:GetTime();
+			local _daily = kbo.Transport:GetTime(kbo.Data:GetDailyTransportTimer());
+			kbo:PrintMessage("Spent ".. kbo.focuscolor .. _total .."|r total on the griffin, ".. kbo.focuscolor .. _daily .."|r today.");
 		end
 	else
 		kbo:PrintMessage("Unknown command, ".. kbo.focuscolor .. _msg .."|r.");
@@ -729,7 +732,7 @@ function kbo.Transport:StopTimer()
 	local flightTime = time() - kbo.Transport.FlightTimer;
 	local totalTime = kbo.Data:GetTransportTimer() + flightTime;
 	kbo.Data:SetTransportTimer(totalTime);
-	kbo:PrintMessage("spent ".. kbo.Transport:GetTime(flightTime) .." flying.");
+	kbo:PrintMessage("Travelled for ".. kbo.Transport:GetTime(flightTime) ..".");
 	kbo.Transport.FlightTimer = 0;
 end
 

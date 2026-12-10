@@ -24,6 +24,7 @@ KboData.DEFAULTS = {
 	tooltipHover = true,
 	tooltipAnchor = "Default",
 	transportTracker = 0,
+	transportTrackerDaily = 0,
 }
 
 -- Tooltip anchors
@@ -75,6 +76,7 @@ end
 function KboData:UpdateLogin()
 	if kbo:IsToday(self.lastonline) == false then
 		self.lastonline = time()
+		self:SetDailyTransportTimer(0);
 	end
 end
 
@@ -257,6 +259,9 @@ end
 function KboData:GetTransportTimer()
 	return self.settings['transportTracker'];
 end
+function KboData:GetDailyTransportTimer()
+	return self.settings['transportTrackerDaily'];
+end
 
 function KboData:IsDebug() return self:GetDebug(); end
 function KboData:GetDebug()
@@ -304,6 +309,9 @@ function KboData:SetTooltipAnchor(anchor)
 end
 function KboData:SetTransportTimer(timestamp)
 	self.settings['transportTracker'] = timestamp;
+end
+function KboData:SetDailyTransportTimer(count)
+	self.settings['transportTrackerDaily'] = count;
 end
 
 function KboData:SetDebug(debug)

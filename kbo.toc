@@ -2,7 +2,7 @@
 ## Title: kbo
 ## Notes: Personal Client-Extensions
 ## Author: kbo
-## Version: 2.5.11
+## Version: 2.5.12
 ## X-License: MIT License
 ## SavedVariables: kboData_Lastlogin, kboData_Settings
 
