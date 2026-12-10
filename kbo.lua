@@ -51,6 +51,9 @@ function kbo:RoundNumber(number)
 	_number = _number + 0.5 - (_number + 0.5) % 1
 	return _number / 10;
 end
+function kbo:Highlight(message)
+	return string.format("%s%s|r", kbo.focuscolor, message);
+end
 function kbo:GetQuestLink(questID)
 	local title = C_QuestLog.GetTitleForQuestID(questID);
 	local format = "|cffffff00|Hquest:".. questID .."|h[%s]|h|r"; 
@@ -120,7 +123,7 @@ function kbo.Events:PLAYER_LOGIN(...)
 	end);
 	-- Announce settings
 	kbo:PrintMessage("Version ".. kbo.VERSION);
-	kbo:PrintDebug("Debug-Messages are ".. kbo.focuscolor .."ON|r!");
+	kbo:PrintDebug(string.format("Debug-Messages are %sON|r!", kbo.focuscolor));
 end
 function kbo.Events:PLAYER_ENTERING_WORLD(...)
 end
@@ -150,7 +153,7 @@ function kbo.Events:PLAYER_DEAD(...)
 	kbo.Gruppe6:OnDead();
 end
 function kbo.Events:PLAYER_CONTROL_LOST()
-	C_Timer.After(1, function()
+	C_Timer.After(0.5, function()
 		if UnitOnTaxi("player") then
 			kbo.Transport:StartTimer();
 		end
@@ -158,7 +161,6 @@ function kbo.Events:PLAYER_CONTROL_LOST()
 end
 function kbo.Events:PLAYER_CONTROL_GAINED()
 	if kbo.Transport.FlightTimer ~= 0 then
-		kbo.Data:SetDailyTransportTimer(kbo.Data:GetDailyTransportTimer() + kbo.Transport.FlightTimer);
 		kbo.Transport:StopTimer();
 	end
 end
@@ -256,14 +258,14 @@ local function SlashHandler(msg, editBox)
 		end
 	elseif _msg == "transport" or _msg == "taxi" then
 		if kbo.Transport.FlightTimer ~= 0 then
-			kbo:PrintMessage("Flying for ".. kbo.focuscolor .. kbo.Transport:GetTime(time() - kbo.Transport.FlightTimer) .."|r so far...");
+			kbo:PrintMessage(string.format("Flying for %s so far...", kbo:Highlight(kbo.Transport:GetTime(time() - kbo.Transport.FlightTimer))));
 		else
 			local _total = kbo.Transport:GetTime();
 			local _daily = kbo.Transport:GetTime(kbo.Data:GetDailyTransportTimer());
-			kbo:PrintMessage("Spent ".. kbo.focuscolor .. _total .."|r total on the griffin, ".. kbo.focuscolor .. _daily .."|r today.");
+			kbo:PrintMessage(string.format("Spent %s total on the griffin, %s today.", kbo:Highlight(_total), kbo:Highlight(_daily)));
 		end
 	else
-		kbo:PrintMessage("Unknown command, ".. kbo.focuscolor .. _msg .."|r.");
+		kbo:PrintMessage(string.format("Unknown command, %s.", kbo:Highlight(_msg)));
 	end
 end
 
@@ -299,7 +301,7 @@ end
 -- Tell me how many quests I can still accept
 function kbo.Slash:QuestQueue()
 	local numEntries, numQuests = GetNumQuestLogEntries();
-	kbo:PrintMessage(numQuests .." quests active, ".. kbo.focuscolor .. (25-numQuests) .."|r slots free.");
+	kbo:PrintMessage(string.format("%s quests active, %s slots free.", numQuests, kbo:Highlight(40-numQuests)));
 end
 
 --return information on a given quest
@@ -370,7 +372,7 @@ function kbo.Slash:EquipmentCheck()
 	until _sorted
 	-- Print everything
 	local _avg = GetAverageItemLevel();
-	kbo:PrintMessage("Avergage rating is " .. kbo.focuscolor .. _avg .. "|r");
+	kbo:PrintMessage(string.format("Avergage rating is %s", kbo:Highlight(_avg)));
 	for _, item in pairs(items) do
 		-- Determine relation to average iLvl
 		local _trend = "o ";
@@ -514,17 +516,17 @@ kboData_Todo = {
 }
 function kbo.Slash:Todo()
 	-- General stuff
-	kbo:PrintMessage(kbo.focuscolor .."General:|r")
+	kbo:PrintMessage(kbo:Highlight("General:"))
 	for _, _todo in pairs(kboData_Todo["general"]) do
 		kbo:PrintMessage(_todo["name"] .." in " .._todo["location"]);
 	end
 	-- Achiements
-	kbo:PrintMessage(kbo.focuscolor .."Achievements:|r")
+	kbo:PrintMessage(kbo:Highlight("Achievements:"))
 	for _, _todo in pairs(kboData_Todo["achievements"]) do
 		kbo:PrintMessage(_todo["name"]);
 	end
 	-- Check instances
-	kbo:PrintMessage(kbo.focuscolor .."Instances:|r")
+	kbo:PrintMessage(kbo:Highlight("Instances:"))
 	local instances = {};
 	for i = 1, GetNumSavedInstances(), 1 do
 		_name, _, _, _, _locked = GetSavedInstanceInfo(i);
@@ -538,7 +540,7 @@ function kbo.Slash:Todo()
 		end
 	end
 	-- Check Quests
-	kbo:PrintMessage(kbo.focuscolor .."Quests:|r");
+	kbo:PrintMessage(kbo:Highlight("Quests:"));
 	local quests = GetQuestsCompleted();
 	for _, _todo in pairs(kboData_Todo["quests"]) do
 		if not kbo:ContainsKey(quests, _todo["id"]) then
@@ -546,7 +548,7 @@ function kbo.Slash:Todo()
 		end
 	end
 	-- Check World Bosses
-	kbo:PrintMessage(kbo.focuscolor .."World Bosses:|r")
+	kbo:PrintMessage(kbo:Highlight("World Bosses:"))
 	local instances = {};
 	for _, _todo in pairs(kboData_Todo["worldbosses"]) do
 		if not IsQuestFlaggedCompleted(_todo["id"]) then
@@ -713,26 +715,35 @@ GameTooltip:HookScript("OnHide", function(self) self.kboFollow = nil; end);
 kbo.Transport = {};
 kbo.Transport.FlightTimer = 0;
 
+-- Return the formatted transport time
 function kbo.Transport:GetTime(flighttime)
 	local seconds = flighttime or kbo.Data:GetTransportTimer();
 	local hours = math.floor(seconds / 3600);
 	local minutes = math.floor((seconds % 3600) / 60);
 	local secs = seconds % 60;
-	return string.format("%02d:%02d:%02d", hours, minutes, secs);
+	if hours > 0 then
+		return string.format("%02d:%02d:%02d", hours, minutes, secs);
+	end
+	return string.format("%02d:%02d", minutes, secs);
 end
 
+-- Start the transport timer
 function kbo.Transport:StartTimer()
 	if kbo.Transport.FlightTimer ~= 0 then return; end
 	kbo.Transport.FlightTimer = time();
 	kbo:PrintDebug("Transport timer started.");
 end
 
+-- Stop the transport timer and provide the duration
 function kbo.Transport:StopTimer()
 	if kbo.Transport.FlightTimer == 0 then return; end
 	local flightTime = time() - kbo.Transport.FlightTimer;
+	local dailyTime = kbo.Data:GetDailyTransportTimer() + flightTime;
 	local totalTime = kbo.Data:GetTransportTimer() + flightTime;
+	kbo.Data:SetDailyTransportTimer(dailyTime);
 	kbo.Data:SetTransportTimer(totalTime);
-	kbo:PrintMessage("Travelled for ".. kbo.Transport:GetTime(flightTime) ..".");
+	local message = "Travelled for %s. Total flight time today: %s";
+	kbo:PrintMessage(string.format(message, kbo:Highlight(kbo.Transport:GetTime(flightTime)), kbo:Highlight(kbo.Transport:GetTime(dailyTime))));
 	kbo.Transport.FlightTimer = 0;
 end
 
